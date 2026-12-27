@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://yalangisexter-ux.github.io/sitemap.xml
+
+Sitemap: https://yalangisexter-ux.github.io/sitemap-main.xml
