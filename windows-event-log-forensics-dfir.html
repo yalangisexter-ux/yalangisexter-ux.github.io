@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Windows Event Log Forensics: Key Event IDs and Timeline Triage — Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi)</title>
+  <meta name="description" content="Practical DFIR walkthrough of Windows Event Log forensics covering Event IDs 4624, 4625, 4688, 7045, and 1102, PowerShell Get-WinEvent triage filters, and timeline reconstruction by Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi / iamexter)." />
+  <link rel="icon" type="image/png" href="https://yalangisexter-ux.github.io/favicon.png" />
+  <link rel="canonical" href="https://yalangisexter-ux.github.io/windows-event-log-forensics-dfir.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Windows Event Log Forensics: Key Event IDs and Timeline Triage — Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi)" />
+  <meta property="og:description" content="Practical DFIR guide covering Windows Event IDs 4624, 4625, 4688, 7045, and 1102, Get-WinEvent PowerShell triage filters, and UTC timeline reconstruction by iamexter." />
+  <meta property="og:url" content="https://yalangisexter-ux.github.io/windows-event-log-forensics-dfir.html" />
+  <meta property="og:image" content="https://yalangisexter-ux.github.io/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Windows Event Log Forensics: Key Event IDs and Timeline Triage — Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi)" />
+  <meta name="twitter:description" content="DFIR walkthrough of Windows Security and System EVTX triage using Get-WinEvent and Event IDs 4624, 4625, 4688, 7045, and 1102." />
+  <meta name="twitter:image" content="https://yalangisexter-ux.github.io/og-card.png" />
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --pill-bg: #21262d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 3rem 1.25rem 4rem;
+    }
+    header {
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .breadcrumb {
+      margin-bottom: 0.75rem;
+      font-size: 0.9rem;
+    }
+    h1 {
+      margin: 0 0 0.4rem;
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      line-height: 1.25;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 500;
+    }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.15rem;
+      color: var(--text);
+    }
+    p { margin: 0 0 0.75rem; }
+    p:last-child { margin-bottom: 0; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--pill-bg);
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+    }
+    pre {
+      margin: 0.75rem 0;
+      padding: 0.9rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+    pre code {
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.5rem 0 0.75rem;
+      font-size: 0.92rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.55rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .links {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0.65rem;
+    }
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover { text-decoration: underline; }
+    footer {
+      margin-top: 2rem;
+      color: var(--muted);
+      font-size: 0.875rem;
+      text-align: center;
+    }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://yalangisexter-ux.github.io/windows-event-log-forensics-dfir.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://yalangisexter-ux.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Windows Event Log Forensics: Key Event IDs and Timeline Triage",
+          "item": "https://yalangisexter-ux.github.io/windows-event-log-forensics-dfir.html"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://yalangisexter-ux.github.io/windows-event-log-forensics-dfir.html#article",
+      "headline": "Windows Event Log Forensics: Key Event IDs and Timeline Triage",
+      "description": "Practical DFIR walkthrough of Windows Event Log forensics covering Event IDs 4624, 4625, 4688, 7045, and 1102, PowerShell Get-WinEvent triage filters, and timeline reconstruction by Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi / iamexter).",
+      "url": "https://yalangisexter-ux.github.io/windows-event-log-forensics-dfir.html",
+      "image": "https://yalangisexter-ux.github.io/og-card.png",
+      "isPartOf": {
+        "@id": "https://yalangisexter-ux.github.io/#website"
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://yalangisexter-ux.github.io/windows-event-log-forensics-dfir.html"
+      },
+      "author": {
+        "@type": "Person",
+        "@id": "https://yalangisexter-ux.github.io/#person",
+        "name": "iamexter",
+        "alternateName": [
+          "Yalangi Uma Kiran Kumar",
+          "Aryan Kumar Yalangi"
+        ],
+        "url": "https://yalangisexter-ux.github.io/",
+        "sameAs": [
+          "https://github.com/yalangisexter-ux",
+          "https://dev.to/iam_exter",
+          "https://gist.github.com/yalangisexter-ux/c102394d9685eeeb2e1b1a2998b962b7",
+          "https://iamexter-sec.blogspot.com/",
+          "https://medium.com/@yalangisexter",
+          "https://hackmd.io/community/@iamexter",
+          "https://iamexter.substack.com/",
+          "https://substack.com/@iamexter",
+          "https://huggingface.co/aryansexter",
+          "https://www.kaggle.com/yalangisexter",
+          "https://stackoverflow.com/users/33405879/iamexter",
+          "https://orcid.org/0009-0004-2550-5504",
+          "https://about.me/aryankumaryalangi",
+          "https://x.com/Kkasur9",
+          "https://codepen.io/Yalangis-Exter",
+          "https://linktr.ee/mrexter"
+        ]
+      },
+      "about": [
+        "Windows Event Log Forensics",
+        "Digital Forensics and Incident Response",
+        "DFIR",
+        "PowerShell Get-WinEvent",
+        "Timeline Reconstruction",
+        "Threat Intelligence",
+        "Security Research"
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="breadcrumb">
+        <a href="https://yalangisexter-ux.github.io/">&larr; Back to Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi) Hub</a>
+      </div>
+      <h1>Windows Event Log Forensics: Key Event IDs and Timeline Triage</h1>
+      <p class="subtitle">Practical DFIR Walkthrough &bull; Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi / <code>iamexter</code>)</p>
+    </header>
+
+    <section>
+      <h2>High-Signal Windows Event IDs for Incident Triage</h2>
+      <p>
+        During host-based digital forensics and incident response (DFIR), Windows Event Log (<code>.evtx</code>) channels preserve structured telemetry on authentication, process execution, service persistence, and log tampering. In the defensive investigation workflows documented by <strong>Yalangi Uma Kiran Kumar</strong> (also published as <strong>Aryan Kumar Yalangi</strong> and <code>iamexter</code>), rapid triage focuses first on five core Event IDs across the <code>Security</code> and <code>System</code> channels before expanding into application-specific logs.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Event ID</th>
+            <th>Channel</th>
+            <th>Meaning &amp; Key Forensic Fields</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>4624</code></td>
+            <td>Security</td>
+            <td>Successful account logon. Inspect <code>LogonType</code> (<code>2</code> interactive, <code>3</code> network/SMB, <code>10</code> RDP), <code>TargetUserName</code>, <code>TargetLogonId</code>, and <code>IpAddress</code>.</td>
+          </tr>
+          <tr>
+            <td><code>4625</code></td>
+            <td>Security</td>
+            <td>Failed logon attempt. Correlate <code>FailureReason</code>, <code>Status</code>/<code>SubStatus</code> (e.g., <code>0xC000006A</code> bad password vs. <code>0xC0000064</code> unknown user), and source IP bursts for brute-force or password spraying.</td>
+          </tr>
+          <tr>
+            <td><code>4688</code></td>
+            <td>Security</td>
+            <td>New process created. Examine <code>NewProcessName</code>, <code>ParentProcessName</code>, <code>CommandLine</code> (when command-line auditing is enabled), and <code>SubjectLogonId</code>.</td>
+          </tr>
+          <tr>
+            <td><code>7045</code></td>
+            <td>System</td>
+            <td>New service installed. Review <code>ServiceName</code>, <code>ImagePath</code>, <code>ServiceType</code>, and <code>StartType</code> to catch persistence mechanisms or remote execution utilities such as PsExec-style binaries.</td>
+          </tr>
+          <tr>
+            <td><code>1102</code></td>
+            <td>Security</td>
+            <td>Audit log cleared. High-priority anti-forensics signal recording the <code>SubjectUserName</code> and <code>SubjectLogonId</code> responsible for wiping the Security channel.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>PowerShell <code>Get-WinEvent</code> Triage Filters</h2>
+      <p>
+        Before parsing offline <code>.evtx</code> acquisitions, responders verify SHA-256 digests on preserved copies and query them read-only with PowerShell <code>Get-WinEvent</code>. Using <code>-FilterHashtable</code> pushes filtering directly into the Windows Event Log engine rather than piping every record into <code>Where-Object</code>, keeping triage fast even on multi-hundred-megabyte Security logs.
+      </p>
+      <pre><code># Query offline or live Security.evtx for core DFIR Event IDs over the last 7 days
+$WindowStart = (Get-Date).ToUniversalTime().AddDays(-7)
+
+$SecurityEvents = Get-WinEvent -FilterHashtable @{
+    Path      = 'C:\Evidence\Host01\Security.evtx'
+    Id        = 4624, 4625, 4688, 1102
+    StartTime = $WindowStart
+} -ErrorAction SilentlyContinue
+
+# Extract EventData XML fields cleanly for Logon Type 3/10 lateral movement (4624)
+$RemoteLogons = $SecurityEvents | Where-Object { $_.Id -eq 4624 } | ForEach-Object {
+    $xml = [xml]$_.ToXml()
+    $data = @{}
+    foreach ($n in $xml.Event.EventData.Data) { $data[$n.Name] = $n.'#text' }
+    if ($data['LogonType'] -in @('3', '10')) {
+        [PSCustomObject]@{
+            UtcTime     = $_.TimeCreated.ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+            EventId     = $_.Id
+            LogonType   = $data['LogonType']
+            Account     = $data['TargetUserName']
+            LogonId     = $data['TargetLogonId']
+            SourceIp    = $data['IpAddress']
+            Workstation = $data['WorkstationName']
+        }
+    }
+}</code></pre>
+      <p>
+        Service creation telemetry lives in the <code>System</code> channel rather than <code>Security</code>. A dedicated filter extracts <code>7045</code> records alongside process creation events so investigators can spot suspicious binaries launched from writable user directories or encoded interpreter invocations.
+      </p>
+      <pre><code># Triage System.evtx for Event ID 7045 (new service installation)
+$NewServices = Get-WinEvent -FilterHashtable @{
+    Path = 'C:\Evidence\Host01\System.evtx'
+    Id   = 7045
+} -ErrorAction SilentlyContinue | ForEach-Object {
+    $xml = [xml]$_.ToXml()
+    $data = @{}
+    foreach ($n in $xml.Event.EventData.Data) { $data[$n.Name] = $n.'#text' }
+    [PSCustomObject]@{
+        UtcTime     = $_.TimeCreated.ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+        ServiceName = $data['ServiceName']
+        ImagePath   = $data['ImagePath']
+        StartType   = $data['StartType']
+        AccountName = $data['AccountName']
+    }
+}
+
+# Export normalized UTC records for cross-host timeline correlation
+$NewServices | Export-Csv -Path 'C:\CaseNotes\host01_services_utc.csv' -NoTypeInformation</code></pre>
+    </section>
+
+    <section>
+      <h2>Timeline Reconstruction Best Practices</h2>
+      <p>
+        Individual event IDs rarely tell the whole story in isolation. Accurate timeline reconstruction links records using session identifiers and canonical timestamps:
+      </p>
+      <p>
+        <strong>1. Normalize every timestamp to UTC:</strong> Converting <code>TimeCreated</code> via <code>.ToUniversalTime()</code> eliminates local timezone and daylight-saving ambiguity when correlating endpoints across regions or aligning host logs with firewall and DNS telemetry.
+      </p>
+      <p>
+        <strong>2. Pivot on <code>LogonId</code> across <code>4624</code> and <code>4688</code>:</strong> Matching <code>TargetLogonId</code> in Event ID <code>4624</code> against <code>SubjectLogonId</code> in subsequent <code>4688</code> process creation events binds specific command executions directly to the authenticated network or RDP session that spawned them.
+      </p>
+      <p>
+        <strong>3. Correlate <code>4625</code> bursts, <code>7045</code> services, and <code>1102</code> log clears:</strong> A cluster of failed <code>4625</code> attempts followed by a successful Type 3 or Type 10 <code>4624</code> logon, a newly registered <code>7045</code> service pointing to <code>cmd.exe</code> or PowerShell, and a trailing <code>1102</code> clear event defines a classic intrusion and lateral-movement chain. When <code>1102</code> appears, preserve NTFS journal artifacts (<code>$UsnJrnl</code>), Prefetch, Amcache, and external syslog/SIEM copies immediately to recover obscured activity.
+      </p>
+      <p>
+        In the broader engineering and threat-intelligence practice of <strong>Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi / <code>iamexter</code>)</strong>, these repeatable triage queries are paired with <a href="digital-forensics-threat-intelligence.html">threat intelligence enrichment and defensive automation</a> so verified host indicators directly harden detections across enterprise fleets.
+      </p>
+    </section>
+
+    <section>
+      <h2>Related Profiles and References</h2>
+      <ul class="links">
+        <li>
+          <strong>Official Profile Hub:</strong>
+          <a href="https://yalangisexter-ux.github.io/">yalangisexter-ux.github.io</a>
+        </li>
+        <li>
+          <strong>Technical Overview:</strong>
+          <a href="digital-forensics-threat-intelligence.html">Digital Forensics, Threat Intelligence, and Software Engineering in Modern Cyber Defence</a>
+        </li>
+        <li>
+          <strong>Research Notes:</strong>
+          <a href="cyber-intelligence-ethical-hacking.html">Cyber Intelligence &amp; Ethical Hacking — Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi)</a>
+        </li>
+        <li>
+          <strong>Evidence Preservation:</strong>
+          <a href="cybercrime-investigation-evidence-preservation.html">Cybercrime Investigation, Chain of Custody, and Evidence Preservation</a>
+        </li>
+        <li>
+          <strong>Secure Architecture:</strong>
+          <a href="software-engineering-secure-architecture.html">Software Engineering &amp; Secure Architecture — Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi)</a>
+        </li>
+        <li>
+          <strong>ORCID Record:</strong>
+          <a href="https://orcid.org/0009-0004-2550-5504" rel="me noopener">orcid.org/0009-0004-2550-5504</a>
+        </li>
+        <li>
+          <strong>GitHub Repositories:</strong>
+          <a href="https://github.com/yalangisexter-ux" rel="me noopener">github.com/yalangisexter-ux</a>
+        </li>
+      </ul>
+    </section>
+
+    <footer>
+      Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi) &mdash; iamexter
+    </footer>
+  </main>
+</body>
+</html>
