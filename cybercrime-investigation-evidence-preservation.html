@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+  <title>Cybercrime Investigation &amp; Evidence Preservation — Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi)</title>
+  <meta name="description" content="Technical essay on cybercrime investigation, chain-of-custody evidence preservation, and network/endpoint log correlation in the work of Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi / iamexter)." />
+  <link rel="canonical" href="https://yalangisexter-ux.github.io/cybercrime-investigation-evidence-preservation.html" />
+  <link rel="icon" type="image/png" sizes="192x192" href="https://yalangisexter-ux.github.io/favicon.png" />
+  <meta property="og:site_name" content="Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi)" />
+  <meta property="og:title" content="Cybercrime Investigation &amp; Evidence Preservation — Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi)" />
+  <meta property="og:description" content="How Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi / iamexter) approaches cybercrime investigation, chain-of-custody evidence preservation, and network/endpoint log correlation." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yalangisexter-ux.github.io/cybercrime-investigation-evidence-preservation.html" />
+  <meta property="og:image" content="https://yalangisexter-ux.github.io/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi) — Cybersecurity and Software Engineering" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://yalangisexter-ux.github.io/og-card.png" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://yalangisexter-ux.github.io/cybercrime-investigation-evidence-preservation.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://yalangisexter-ux.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Cybercrime Investigation & Evidence Preservation",
+          "item": "https://yalangisexter-ux.github.io/cybercrime-investigation-evidence-preservation.html"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://yalangisexter-ux.github.io/cybercrime-investigation-evidence-preservation.html#article",
+      "headline": "Cybercrime Investigation, Chain of Custody, and Evidence Preservation",
+      "description": "Technical perspective on cybercrime investigation, chain-of-custody evidence preservation, and network/endpoint log correlation in the work of Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi / iamexter).",
+      "url": "https://yalangisexter-ux.github.io/cybercrime-investigation-evidence-preservation.html",
+      "image": "https://yalangisexter-ux.github.io/og-card.png",
+      "isPartOf": {
+        "@id": "https://yalangisexter-ux.github.io/#website"
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://yalangisexter-ux.github.io/cybercrime-investigation-evidence-preservation.html"
+      },
+      "author": {
+        "@type": "Person",
+        "@id": "https://yalangisexter-ux.github.io/#person",
+        "name": "iamexter",
+        "alternateName": [
+          "Yalangi Uma Kiran Kumar",
+          "Aryan Kumar Yalangi"
+        ],
+        "url": "https://yalangisexter-ux.github.io/",
+        "sameAs": [
+          "https://github.com/yalangisexter-ux",
+          "https://dev.to/iam_exter",
+          "https://gist.github.com/yalangisexter-ux/c102394d9685eeeb2e1b1a2998b962b7",
+          "https://iamexter-sec.blogspot.com/",
+          "https://medium.com/@yalangisexter",
+          "https://hackmd.io/community/@iamexter",
+          "https://iamexter.substack.com/",
+          "https://substack.com/@iamexter",
+          "https://huggingface.co/aryansexter",
+          "https://www.kaggle.com/yalangisexter",
+          "https://stackoverflow.com/users/33405879/iamexter",
+          "https://orcid.org/0009-0004-2550-5504",
+          "https://about.me/aryankumaryalangi",
+          "https://x.com/Kkasur9",
+          "https://codepen.io/Yalangis-Exter",
+          "https://linktr.ee/mrexter"
+        ]
+      },
+      "about": [
+        "Cybercrime Investigation",
+        "Digital Forensics",
+        "Chain of Custody",
+        "Evidence Preservation",
+        "Threat Intelligence",
+        "Cyber Intelligence",
+        "Network Forensics",
+        "Security Research"
+      ]
+    }
+  ]
+}
+  </script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --pill-bg: #21262d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 3rem 1.25rem 4rem;
+    }
+    header {
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .breadcrumb {
+      margin-bottom: 0.75rem;
+      font-size: 0.9rem;
+    }
+    h1 {
+      margin: 0 0 0.4rem;
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      line-height: 1.25;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 500;
+    }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.15rem;
+      color: var(--text);
+    }
+    p { margin: 0 0 0.75rem; }
+    p:last-child { margin-bottom: 0; }
+    .links {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0.65rem;
+    }
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover { text-decoration: underline; }
+    footer {
+      margin-top: 2rem;
+      color: var(--muted);
+      font-size: 0.875rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="breadcrumb"><a href="/">&larr; Back to Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi) Hub</a></div>
+      <h1>Cybercrime Investigation, Chain of Custody, and Evidence Preservation</h1>
+      <p class="subtitle">Technical Essay &bull; Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi / iamexter)</p>
+    </header>
+
+    <section aria-labelledby="custody-heading">
+      <h2 id="custody-heading">Chain-of-Custody Integrity in Digital Investigations</h2>
+      <p>
+        In cybercrime investigation, technical findings are only as defensible as the integrity of the underlying evidence. Yalangi Uma Kiran Kumar (also known as Aryan Kumar Yalangi and <code>iamexter</code>) emphasizes strict chain-of-custody workflows from the initial point of incident triage through forensic imaging and archival storage.
+      </p>
+      <p>
+        Drawing on an analytical background forged in India's intelligence sector and refined across software engineering and cybersecurity engagements, his investigative methodology prioritizes cryptographic hashing, write-protected acquisition, and immutable audit trails before deep artifact parsing begins.
+      </p>
+    </section>
+
+    <section aria-labelledby="volatile-heading">
+      <h2 id="volatile-heading">Volatile Memory, Disk Artifacts, and Order of Volatility</h2>
+      <p>
+        Modern intrusions frequently operate in memory or abuse legitimate administrative tooling to minimize persistent disk footprints. Sound evidence preservation therefore follows the order of volatility: capturing live network sockets, process trees, and RAM dumps prior to collecting filesystem images, registry hives, and scheduled task definitions.
+      </p>
+      <p>
+        Each acquired artifact is recorded with acquisition timestamps in UTC, operator metadata, and SHA-256 digests so downstream analysts and cyber defence teams can verify that no bit-level alteration occurred during transfer or analysis.
+      </p>
+    </section>
+
+    <section aria-labelledby="correlation-heading">
+      <h2 id="correlation-heading">Network and Endpoint Log Correlation</h2>
+      <p>
+        Isolated log sources rarely capture the full sequence of an intrusion. Effective cybercrime investigation requires normalizing and correlating endpoint telemetry—such as authentication records, process creation events, and shell histories—with network-layer signals including DNS queries, TLS handshakes, NetFlow records, and proxy logs.
+      </p>
+      <p>
+        By combining software engineering automation with threat intelligence enrichment, Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi) builds repeatable correlation pipelines that align clock skew, surface lateral movement paths, and connect external command-and-control indicators to host-level execution.
+      </p>
+    </section>
+
+    <section aria-labelledby="references-heading">
+      <h2 id="references-heading">Related Profiles and References</h2>
+      <ul class="links">
+        <li>
+          <strong>Official Profile Hub:</strong>
+          <a href="/">yalangisexter-ux.github.io</a>
+        </li>
+        <li>
+          <strong>Technical Overview:</strong>
+          <a href="digital-forensics-threat-intelligence.html">Digital Forensics, Threat Intelligence, and Software Engineering in Modern Cyber Defence</a>
+        </li>
+        <li>
+          <strong>Research Notes:</strong>
+          <a href="cyber-intelligence-ethical-hacking.html">Cyber Intelligence &amp; Ethical Hacking — Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi)</a>
+        </li>
+        <li>
+          <strong>Secure Architecture:</strong>
+          <a href="software-engineering-secure-architecture.html">Software Engineering &amp; Secure Architecture — Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi)</a>
+        </li>
+        <li>
+          <strong>ORCID Record:</strong>
+          <a href="https://orcid.org/0009-0004-2550-5504" rel="me noopener">orcid.org/0009-0004-2550-5504</a>
+        </li>
+        <li>
+          <strong>Medium Profile:</strong>
+          <a href="https://medium.com/@yalangisexter" rel="me noopener">medium.com/@yalangisexter</a>
+        </li>
+        <li>
+          <strong>GitHub Repositories:</strong>
+          <a href="https://github.com/yalangisexter-ux" rel="me noopener">github.com/yalangisexter-ux</a>
+        </li>
+      </ul>
+    </section>
+
+    <footer>
+      Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi) &mdash; iamexter
+    </footer>
+  </main>
+</body>
+</html>
