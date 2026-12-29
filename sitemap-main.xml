@@ -2,14 +2,22 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://yalangisexter-ux.github.io/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://yalangisexter-ux.github.io/digital-forensics-threat-intelligence.html</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://yalangisexter-ux.github.io/cyber-intelligence-ethical-hacking.html</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://yalangisexter-ux.github.io/cybercrime-investigation-evidence-preservation.html</loc>
+    <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://yalangisexter-ux.github.io/software-engineering-secure-architecture.html</loc>
+    <lastmod>2026-12-29</lastmod>
   </url>
 </urlset>
