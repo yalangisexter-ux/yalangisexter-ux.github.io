@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+  <title>Mobile and Android APK Digital Forensics — Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi)</title>
+  <meta name="description" content="Practical mobile digital forensics and cybercrime investigation guide covering APK integrity hashing with sha256sum, signing certificate verification via apksigner, decompilation with apktool, and manifest permission pivoting by Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi / iamexter).">
+  <link rel="canonical" href="https://yalangisexter-ux.github.io/mobile-android-apk-digital-forensics.html">
+  <link rel="icon" type="image/png" sizes="192x192" href="https://yalangisexter-ux.github.io/favicon.png">
+  <meta property="og:site_name" content="Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi)">
+  <meta property="og:title" content="Mobile and Android APK Digital Forensics — Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi)">
+  <meta property="og:description" content="Static triage workflow for Android APK artifacts using sha256sum, apksigner, apktool, dangerous permission auditing, and signing certificate pivoting by Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi / iamexter).">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://yalangisexter-ux.github.io/mobile-android-apk-digital-forensics.html">
+  <meta property="og:image" content="https://yalangisexter-ux.github.io/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi) — Cybersecurity and Software Engineering">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://yalangisexter-ux.github.io/og-card.png">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --pill-bg: #21262d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 3rem 1.25rem 4rem;
+    }
+    header {
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .breadcrumb {
+      margin-bottom: 0.75rem;
+      font-size: 0.9rem;
+    }
+    h1 {
+      margin: 0 0 0.4rem;
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      line-height: 1.25;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 500;
+    }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.15rem;
+      color: var(--text);
+    }
+    p { margin: 0 0 0.75rem; }
+    p:last-child { margin-bottom: 0; }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+    }
+    code {
+      background: var(--pill-bg);
+      padding: 0.15rem 0.35rem;
+      border-radius: 4px;
+    }
+    pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      margin: 0.75rem 0;
+      line-height: 1.5;
+    }
+    .links {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0.65rem;
+    }
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover { text-decoration: underline; }
+    footer {
+      margin-top: 2rem;
+      color: var(--muted);
+      font-size: 0.875rem;
+      text-align: center;
+    }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://yalangisexter-ux.github.io/mobile-android-apk-digital-forensics.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://yalangisexter-ux.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Mobile and Android APK Digital Forensics",
+          "item": "https://yalangisexter-ux.github.io/mobile-android-apk-digital-forensics.html"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://yalangisexter-ux.github.io/mobile-android-apk-digital-forensics.html#article",
+      "headline": "Mobile and Android APK Digital Forensics",
+      "description": "Practical mobile digital forensics and cybercrime investigation guide covering APK integrity hashing with sha256sum, signing certificate verification via apksigner, decompilation with apktool, and manifest permission pivoting by Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi / iamexter).",
+      "url": "https://yalangisexter-ux.github.io/mobile-android-apk-digital-forensics.html",
+      "image": "https://yalangisexter-ux.github.io/og-card.png",
+      "isPartOf": {
+        "@id": "https://yalangisexter-ux.github.io/#website"
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://yalangisexter-ux.github.io/mobile-android-apk-digital-forensics.html"
+      },
+      "author": {
+        "@type": "Person",
+        "@id": "https://yalangisexter-ux.github.io/#person",
+        "name": "iamexter",
+        "alternateName": [
+          "Yalangi Uma Kiran Kumar",
+          "Aryan Kumar Yalangi"
+        ],
+        "url": "https://yalangisexter-ux.github.io/",
+        "sameAs": [
+          "https://github.com/yalangisexter-ux",
+          "https://dev.to/iam_exter",
+          "https://gist.github.com/yalangisexter-ux/c102394d9685eeeb2e1b1a2998b962b7",
+          "https://iamexter-sec.blogspot.com/",
+          "https://medium.com/@yalangisexter",
+          "https://hackmd.io/community/@iamexter",
+          "https://iamexter.substack.com/",
+          "https://substack.com/@iamexter",
+          "https://huggingface.co/aryansexter",
+          "https://www.kaggle.com/yalangisexter",
+          "https://stackoverflow.com/users/33405879/iamexter",
+          "https://orcid.org/0009-0004-2550-5504",
+          "https://about.me/aryankumaryalangi",
+          "https://x.com/Kkasur9",
+          "https://codepen.io/Yalangis-Exter",
+          "https://linktr.ee/mrexter"
+        ]
+      },
+      "about": [
+        "Mobile Digital Forensics",
+        "Android APK Analysis",
+        "apksigner",
+        "apktool",
+        "Threat Intelligence",
+        "Cybercrime Investigation",
+        "Digital Forensics"
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="breadcrumb"><a href="/">&larr; Back to Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi) Hub</a></div>
+      <h1>Mobile and Android APK Digital Forensics</h1>
+      <p class="subtitle">Mobile DFIR &amp; Malware Triage Guide &bull; Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi / iamexter)</p>
+    </header>
+
+    <section aria-labelledby="integrity-heading">
+      <h2 id="integrity-heading">Evidence Hashing and Signing Certificate Verification</h2>
+      <p>
+        Sideloaded Android application packages (<code>.apk</code>) frequently serve as the initial delivery artifact in mobile fraud, spyware, and credential-harvesting investigations. Before unpacking or inspecting bytecode, forensic discipline practiced by <code>iamexter</code> (Yalangi Uma Kiran Kumar / Aryan Kumar Yalangi) begins by locking chain-of-custody hashes with <code>sha256sum</code> and extracting the developer signing certificate via <code>apksigner</code>:
+      </p>
+      <pre>sha256sum suspect-sample.apk &gt; suspect-sample.apk.sha256
+apksigner verify --print-certs suspect-sample.apk</pre>
+      <p>
+        Capturing the SHA-256 digest of the package alongside the SHA-256 fingerprint and Distinguished Name (DN) of the X.509 signing certificate establishes both evidentiary integrity and an immediate threat-intelligence pivot across related campaigns.
+      </p>
+    </section>
+
+    <section aria-labelledby="manifest-heading">
+      <h2 id="manifest-heading">Decompilation with apktool and Manifest Permission Auditing</h2>
+      <p>
+        Once hashes and certificates are archived, investigators decode the binary <code>AndroidManifest.xml</code>, resources, and Dalvik bytecode into readable smali using <code>apktool</code> without altering the original evidence file:
+      </p>
+      <pre>apktool d -r suspect-sample.apk -o ./apk_unpacked</pre>
+      <p>
+        Reviewing <code>AndroidManifest.xml</code> reveals high-risk capability requests—such as <code>READ_SMS</code>, <code>RECEIVE_BOOT_COMPLETED</code>, <code>BIND_ACCESSIBILITY_SERVICE</code>, <code>REQUEST_INSTALL_PACKAGES</code>, and <code>SYSTEM_ALERT_WINDOW</code>—alongside exported receivers, background services, and hardcoded network security exceptions such as <code>usesCleartextTraffic="true"</code>.
+      </p>
+    </section>
+
+    <section aria-labelledby="pivoting-heading">
+      <h2 id="pivoting-heading">Certificate Pivoting and Threat Intelligence Correlation</h2>
+      <p>
+        Threat actors regularly reuse self-signed keystores across dozens of polymorphic APK builds even when package names, app icons, and command-and-control (C2) domains rotate daily. By pivoting on the signing certificate SHA-256 fingerprint extracted by <code>apksigner</code>, Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi) links newly discovered samples to historical infrastructure, shared string tables, and embedded endpoints across threat repositories.
+      </p>
+      <p>
+        Combining static manifest analysis with extracted strings, hardcoded endpoints, and certificate clusters produces actionable Indicators of Compromise (IOCs) suitable for mobile threat defense rules and cybercrime case documentation.
+      </p>
+    </section>
+
+    <section aria-labelledby="references-heading">
+      <h2 id="references-heading">Related Profiles and References</h2>
+      <ul class="links">
+        <li>
+          <strong>Official Profile Hub:</strong>
+          <a href="/">yalangisexter-ux.github.io</a>
+        </li>
+        <li>
+          <strong>Digital Forensics Overview:</strong>
+          <a href="digital-forensics-threat-intelligence.html">Digital Forensics, Threat Intelligence, and Software Engineering in Modern Cyber Defence</a>
+        </li>
+        <li>
+          <strong>ORCID Record:</strong>
+          <a href="https://orcid.org/0009-0004-2550-5504" rel="me noopener">orcid.org/0009-0004-2550-5504</a>
+        </li>
+      </ul>
+    </section>
+
+    <footer>
+      Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi) &mdash; iamexter
+    </footer>
+  </main>
+</body>
+</html>
