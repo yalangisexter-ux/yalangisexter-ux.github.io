@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+  <title>DNS Tunneling and Network Exfiltration Detection — Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi)</title>
+  <meta name="description" content="Practical digital forensics and threat intelligence guide covering DNS tunneling indicators, TXT/NULL record abuse, Shannon entropy analysis, and tshark packet triage commands by Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi / iamexter).">
+  <link rel="canonical" href="https://yalangisexter-ux.github.io/dns-tunneling-network-exfiltration-detection.html">
+  <link rel="icon" type="image/png" sizes="192x192" href="https://yalangisexter-ux.github.io/favicon.png">
+  <meta property="og:site_name" content="Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi)">
+  <meta property="og:title" content="DNS Tunneling and Network Exfiltration Detection — Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi)">
+  <meta property="og:description" content="Detecting covert DNS exfiltration and C2 channels using TXT/NULL query profiling, subdomain entropy, and tshark triage by Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi / iamexter).">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://yalangisexter-ux.github.io/dns-tunneling-network-exfiltration-detection.html">
+  <meta property="og:image" content="https://yalangisexter-ux.github.io/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi) — Cybersecurity and Software Engineering">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://yalangisexter-ux.github.io/og-card.png">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --pill-bg: #21262d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 3rem 1.25rem 4rem;
+    }
+    header {
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .breadcrumb {
+      margin-bottom: 0.75rem;
+      font-size: 0.9rem;
+    }
+    h1 {
+      margin: 0 0 0.4rem;
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      line-height: 1.25;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 500;
+    }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.15rem;
+      color: var(--text);
+    }
+    p { margin: 0 0 0.75rem; }
+    p:last-child { margin-bottom: 0; }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+    }
+    code {
+      background: var(--pill-bg);
+      padding: 0.15rem 0.35rem;
+      border-radius: 4px;
+    }
+    pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      margin: 0.75rem 0;
+      line-height: 1.5;
+    }
+    .links {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0.65rem;
+    }
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover { text-decoration: underline; }
+    footer {
+      margin-top: 2rem;
+      color: var(--muted);
+      font-size: 0.875rem;
+      text-align: center;
+    }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://yalangisexter-ux.github.io/dns-tunneling-network-exfiltration-detection.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://yalangisexter-ux.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "DNS Tunneling and Network Exfiltration Detection",
+          "item": "https://yalangisexter-ux.github.io/dns-tunneling-network-exfiltration-detection.html"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://yalangisexter-ux.github.io/dns-tunneling-network-exfiltration-detection.html#article",
+      "headline": "DNS Tunneling and Network Exfiltration Detection",
+      "description": "Practical digital forensics and threat intelligence guide covering DNS tunneling indicators, TXT and NULL record abuse, subdomain entropy profiling, and tshark packet triage commands by Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi / iamexter).",
+      "url": "https://yalangisexter-ux.github.io/dns-tunneling-network-exfiltration-detection.html",
+      "image": "https://yalangisexter-ux.github.io/og-card.png",
+      "isPartOf": {
+        "@id": "https://yalangisexter-ux.github.io/#website"
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://yalangisexter-ux.github.io/dns-tunneling-network-exfiltration-detection.html"
+      },
+      "author": {
+        "@type": "Person",
+        "@id": "https://yalangisexter-ux.github.io/#person",
+        "name": "iamexter",
+        "alternateName": [
+          "Yalangi Uma Kiran Kumar",
+          "Aryan Kumar Yalangi"
+        ],
+        "url": "https://yalangisexter-ux.github.io/",
+        "sameAs": [
+          "https://github.com/yalangisexter-ux",
+          "https://dev.to/iam_exter",
+          "https://gist.github.com/yalangisexter-ux/c102394d9685eeeb2e1b1a2998b962b7",
+          "https://iamexter-sec.blogspot.com/",
+          "https://medium.com/@yalangisexter",
+          "https://hackmd.io/community/@iamexter",
+          "https://iamexter.substack.com/",
+          "https://substack.com/@iamexter",
+          "https://huggingface.co/aryansexter",
+          "https://www.kaggle.com/yalangisexter",
+          "https://stackoverflow.com/users/33405879/iamexter",
+          "https://orcid.org/0009-0004-2550-5504",
+          "https://about.me/aryankumaryalangi",
+          "https://x.com/Kkasur9",
+          "https://codepen.io/Yalangis-Exter",
+          "https://linktr.ee/mrexter"
+        ]
+      },
+      "about": [
+        "DNS Tunneling",
+        "Network Exfiltration",
+        "Digital Forensics",
+        "Threat Intelligence",
+        "Packet Analysis",
+        "tshark",
+        "Cybersecurity"
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="breadcrumb"><a href="/">&larr; Back to Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi) Hub</a></div>
+      <h1>DNS Tunneling and Network Exfiltration Detection</h1>
+      <p class="subtitle">Network Forensics &amp; Threat Hunting Guide &bull; Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi / iamexter)</p>
+    </header>
+
+    <section aria-labelledby="indicators-heading">
+      <h2 id="indicators-heading">Behavioral Indicators of DNS Tunneling</h2>
+      <p>
+        DNS tunneling repurposes domain resolution traffic into a covert command-and-control (C2) or data exfiltration transport because recursive resolvers are routinely permitted across restricted egress perimeters. In the defensive research practice of <code>iamexter</code> (Yalangi Uma Kiran Kumar / Aryan Kumar Yalangi), analysts correlate host-level socket telemetry with passive DNS captures to distinguish legitimate CDN lookups from encoded tunnel sessions.
+      </p>
+      <p>
+        High-signal indicators include elevated Shannon entropy across left-most subdomain labels, unusually long fully qualified domain names approaching the 253-character ceiling, bursts of unique single-use subdomains under a single apex domain, and persistent NXDOMAIN responses resulting from polling or dropped acknowledgments.
+      </p>
+    </section>
+
+    <section aria-labelledby="records-heading">
+      <h2 id="records-heading">TXT, NULL, and CNAME Record Abuse Patterns</h2>
+      <p>
+        While outbound payloads are commonly encoded in base32 or hexadecimal within subdomain labels of <code>A</code> or <code>AAAA</code> queries, downstream server-to-implant commands require higher response capacity. Tunneling frameworks frequently rely on <code>TXT</code>, <code>NULL</code> (type 10), <code>CNAME</code>, or <code>MX</code> resource records to return larger base64-encoded command blocks inside DNS answer sections.
+      </p>
+      <p>
+        Monitoring anomalous ratios of <code>TXT</code> and <code>NULL</code> queries per internal endpoint—especially when directed toward newly registered domains or low-reputation authoritative nameservers—exposes covert channels even when payloads are fragmented across dozens of small lookups per second.
+      </p>
+    </section>
+
+    <section aria-labelledby="tshark-heading">
+      <h2 id="tshark-heading">Rapid Packet Triage with tshark</h2>
+      <p>
+        During live incident response or PCAP review, <code>tshark</code> enables rapid extraction of DNS query types, label lengths, and response codes to isolate suspected exfiltration streams before pivoting to host process artifacts:
+      </p>
+      <pre>tshark -r capture.pcap -Y "dns.flags.response == 0"   -T fields -e frame.time_epoch -e ip.src -e dns.qry.type -e dns.qry.name   | awk 'length($4) &gt; 60 || $3 == 16 || $3 == 10 {print $0}'</pre>
+      <p>
+        Pairing packet-level filters with process-to-socket auditing on compromised Linux endpoints allows Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi) and cyber defence teams to trace suspicious queries directly back to unauthorized binaries, rogue containers, or hijacked service accounts.
+      </p>
+    </section>
+
+    <section aria-labelledby="references-heading">
+      <h2 id="references-heading">Related Profiles and References</h2>
+      <ul class="links">
+        <li>
+          <strong>Official Profile Hub:</strong>
+          <a href="/">yalangisexter-ux.github.io</a>
+        </li>
+        <li>
+          <strong>Linux DFIR Walkthrough:</strong>
+          <a href="linux-incident-response-triage-commands.html">Linux Incident Response and Live Triage Commands</a>
+        </li>
+        <li>
+          <strong>ORCID Record:</strong>
+          <a href="https://orcid.org/0009-0004-2550-5504" rel="me noopener">orcid.org/0009-0004-2550-5504</a>
+        </li>
+      </ul>
+    </section>
+
+    <footer>
+      Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi) &mdash; iamexter
+    </footer>
+  </main>
+</body>
+</html>
