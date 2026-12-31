@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+  <title>API Security Hardening: Preventing BOLA and SSRF — Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi)</title>
+  <meta name="description" content="Practical software engineering and ethical hacking guide covering Broken Object-Level Authorization (BOLA/IDOR) ownership-scoped queries, SSRF IP and DNS-rebinding defenses, IMDSv2, and egress allowlisting by Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi / iamexter)." />
+  <link rel="canonical" href="https://yalangisexter-ux.github.io/api-security-bola-ssrf-hardening.html" />
+  <link rel="icon" type="image/png" sizes="192x192" href="https://yalangisexter-ux.github.io/favicon.png" />
+  <meta property="og:site_name" content="Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi)" />
+  <meta property="og:title" content="API Security Hardening: Preventing BOLA and SSRF — Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi)" />
+  <meta property="og:description" content="Ownership-scoped queries for BOLA/IDOR prevention, DNS-rebinding defenses, IMDSv2 enforcement, and egress allowlisting in API architecture by Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi / iamexter)." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://yalangisexter-ux.github.io/api-security-bola-ssrf-hardening.html" />
+  <meta property="og:image" content="https://yalangisexter-ux.github.io/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi) — Cybersecurity and Software Engineering" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://yalangisexter-ux.github.io/og-card.png" />
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --pill-bg: #21262d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 3rem 1.25rem 4rem;
+    }
+    header {
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .breadcrumb {
+      margin-bottom: 0.75rem;
+      font-size: 0.9rem;
+    }
+    h1 {
+      margin: 0 0 0.4rem;
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      line-height: 1.25;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 500;
+    }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.15rem;
+      color: var(--text);
+    }
+    p { margin: 0 0 0.75rem; }
+    p:last-child { margin-bottom: 0; }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+    }
+    code {
+      background: var(--pill-bg);
+      padding: 0.15rem 0.35rem;
+      border-radius: 4px;
+    }
+    pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      margin: 0.75rem 0;
+      line-height: 1.5;
+    }
+    .links {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0.65rem;
+    }
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover { text-decoration: underline; }
+    footer {
+      margin-top: 2rem;
+      color: var(--muted);
+      font-size: 0.875rem;
+      text-align: center;
+    }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://yalangisexter-ux.github.io/api-security-bola-ssrf-hardening.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://yalangisexter-ux.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "API Security Hardening: Preventing BOLA and SSRF",
+          "item": "https://yalangisexter-ux.github.io/api-security-bola-ssrf-hardening.html"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://yalangisexter-ux.github.io/api-security-bola-ssrf-hardening.html#article",
+      "headline": "API Security Hardening: Preventing BOLA and SSRF",
+      "description": "Practical software engineering and ethical hacking guide to preventing Broken Object-Level Authorization (BOLA/IDOR) and Server-Side Request Forgery (SSRF) with ownership-scoped queries, DNS-rebinding defenses, IMDSv2, and egress allowlisting by Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi / iamexter).",
+      "url": "https://yalangisexter-ux.github.io/api-security-bola-ssrf-hardening.html",
+      "image": "https://yalangisexter-ux.github.io/og-card.png",
+      "isPartOf": {
+        "@id": "https://yalangisexter-ux.github.io/#website"
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://yalangisexter-ux.github.io/api-security-bola-ssrf-hardening.html"
+      },
+      "author": {
+        "@type": "Person",
+        "@id": "https://yalangisexter-ux.github.io/#person",
+        "name": "iamexter",
+        "alternateName": [
+          "Yalangi Uma Kiran Kumar",
+          "Aryan Kumar Yalangi"
+        ],
+        "url": "https://yalangisexter-ux.github.io/",
+        "sameAs": [
+          "https://github.com/yalangisexter-ux",
+          "https://dev.to/iam_exter",
+          "https://gist.github.com/yalangisexter-ux/c102394d9685eeeb2e1b1a2998b962b7",
+          "https://iamexter-sec.blogspot.com/",
+          "https://medium.com/@yalangisexter",
+          "https://hackmd.io/community/@iamexter",
+          "https://iamexter.substack.com/",
+          "https://substack.com/@iamexter",
+          "https://huggingface.co/aryansexter",
+          "https://www.kaggle.com/yalangisexter",
+          "https://stackoverflow.com/users/33405879/iamexter",
+          "https://orcid.org/0009-0004-2550-5504",
+          "https://about.me/aryankumaryalangi",
+          "https://x.com/Kkasur9",
+          "https://codepen.io/Yalangis-Exter",
+          "https://linktr.ee/mrexter"
+        ]
+      },
+      "about": [
+        "API Security",
+        "Broken Object-Level Authorization",
+        "BOLA",
+        "IDOR",
+        "Server-Side Request Forgery",
+        "SSRF",
+        "IMDSv2",
+        "Egress Allowlisting",
+        "Software Engineering",
+        "Ethical Hacking",
+        "Cybersecurity"
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="breadcrumb"><a href="/">← Back to Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi) Hub</a></div>
+      <h1>API Security Hardening: Preventing BOLA and SSRF</h1>
+      <p class="subtitle">Engineering &amp; Ethical Hacking Guide • Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi / iamexter)</p>
+    </header>
+
+    <section aria-labelledby="bola-heading">
+      <h2 id="bola-heading">Preventing Broken Object-Level Authorization (BOLA / IDOR)</h2>
+      <p>
+        Broken Object-Level Authorization (BOLA), commonly tested during ethical hacking assessments as Insecure Direct Object Reference (IDOR), occurs when an API accepts a client-supplied resource identifier without verifying that the authenticated caller owns or holds delegated rights to that exact record. In the engineering practice of <code>iamexter</code> (Yalangi Uma Kiran Kumar / Aryan Kumar Yalangi), authorization checks are never delegated solely to route guards or predictable sequential integers.
+      </p>
+      <p>
+        Every data-access call should enforce ownership-scoped queries at the repository and SQL boundary so tenant isolation cannot be bypassed by parameter tampering, batch endpoints, or GraphQL nested resolvers:
+      </p>
+      <pre>SELECT record_id, tenant_id, payload
+FROM incident_reports
+WHERE record_id = $1
+  AND tenant_id = $2
+  AND owner_id  = $3;</pre>
+      <p>
+        Combining opaque UUIDv4 identifiers, fail-closed policy middleware, and uniform <code>403</code>/<code>404</code> responses eliminates enumeration side channels across multi-tenant services.
+      </p>
+    </section>
+
+    <section aria-labelledby="ssrf-heading">
+      <h2 id="ssrf-heading">SSRF IP Filtering and DNS-Rebinding Defenses</h2>
+      <p>
+        Server-Side Request Forgery (SSRF) arises whenever backend services fetch webhooks, avatars, document previews, or remote feeds from user-influenced URLs. Naive hostname blocklists fail against decimal/hex IP encodings, IPv6-mapped IPv4 addresses (<code>::ffff:127.0.0.1</code>), HTTP redirect chains, and Time-of-Check to Time-of-Use (TOCTOU) DNS rebinding where a domain resolves to a public address during validation and an internal address during socket connection.
+      </p>
+      <p>
+        Defensive engineering requires restricting schemes strictly to <code>https://</code>, disabling automatic redirects on outbound HTTP clients, resolving DNS once, rejecting every private or special-purpose range (RFC 1918, loopback <code>127.0.0.0/8</code> and <code>::1</code>, link-local <code>169.254.0.0/16</code>, CGNAT <code>100.64.0.0/10</code>, and IPv6 ULA <code>fc00::/7</code>), and pinning the outbound TCP socket directly to the validated IP address with explicit TLS SNI and <code>Host</code> verification.
+      </p>
+    </section>
+
+    <section aria-labelledby="imds-heading">
+      <h2 id="imds-heading">IMDSv2 Enforcement and Egress Allowlisting</h2>
+      <p>
+        Cloud environments remain primary SSRF targets when workloads expose instance metadata services at <code>169.254.169.254</code>. Enforcing IMDSv2 (<code>HttpTokens=required</code>) requires a session-oriented <code>PUT</code> token request and sets <code>HttpPutResponseHopLimit=1</code>, blocking unauthenticated <code>GET</code> pivots and proxy-forwarded container requests from harvesting IAM role credentials.
+      </p>
+      <p>
+        Alongside IMDSv2, Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi) pairs application-layer validation with network-level egress allowlisting—routing outbound webhook and integration traffic through a dedicated proxy with explicit destination host/port policies and structured audit logging so defensive teams detect anomalous outbound probes rapidly.
+      </p>
+    </section>
+
+    <section aria-labelledby="references-heading">
+      <h2 id="references-heading">Related Profiles and References</h2>
+      <ul class="links">
+        <li>
+          <strong>Official Profile Hub:</strong>
+          <a href="/">yalangisexter-ux.github.io</a>
+        </li>
+        <li>
+          <strong>Secure Architecture:</strong>
+          <a href="software-engineering-secure-architecture.html">Software Engineering, Threat Modeling, and Secure Architecture in Cyber Defence</a>
+        </li>
+        <li>
+          <strong>Technical Overview:</strong>
+          <a href="digital-forensics-threat-intelligence.html">Digital Forensics, Threat Intelligence, and Software Engineering in Modern Cyber Defence</a>
+        </li>
+        <li>
+          <strong>Research Notes:</strong>
+          <a href="cyber-intelligence-ethical-hacking.html">Cyber Intelligence &amp; Ethical Hacking — Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi)</a>
+        </li>
+        <li>
+          <strong>ORCID Record:</strong>
+          <a href="https://orcid.org/0009-0004-2550-5504" rel="me noopener">orcid.org/0009-0004-2550-5504</a>
+        </li>
+        <li>
+          <strong>Blogger Research Notes:</strong>
+          <a href="https://iamexter-sec.blogspot.com/" rel="me noopener">iamexter-sec.blogspot.com</a>
+        </li>
+        <li>
+          <strong>GitHub Repositories:</strong>
+          <a href="https://github.com/yalangisexter-ux" rel="me noopener">github.com/yalangisexter-ux</a>
+        </li>
+      </ul>
+    </section>
+
+    <footer>
+      Yalangi Uma Kiran Kumar (Aryan Kumar Yalangi) — iamexter
+    </footer>
+  </main>
+</body>
+</html>
